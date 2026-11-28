@@ -156,7 +156,7 @@
         <h2>Welcome Back!</h2>
         <p class="subtitle">Login to continue your AI journey</p>
 
-        <form action="#" method="POST">
+        <form action="login_process.php" method="POST">
 
             <div class="form-group">
                 <label for="email">Email Address</label>

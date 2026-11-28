@@ -139,14 +139,14 @@
         <h2>Create Account</h2>
         <p class="subtitle">Join our AI freelancing community today!</p>
 
-        <form action="#" method="POST" id="registerForm">
+        <form action="register_process.php" method="POST" id="registerForm">
 
             <div class="form-group">
-                <label for="fullname">Full Name</label>
+                <label for="full_name">Full Name</label>
                 <input
                     type="text"
-                    id="fullname"
-                    name="fullname"
+                    id="full_name"
+                    name="full_name"
                     placeholder="Enter your full name"
                     required
                 >
@@ -165,7 +165,7 @@
 
             <div class="form-group">
                 <label for="role">Account Type</label>
-                <select id="role" name="role" required>
+                <select id="role" name="account_type" required>
                     <option value="">Select your account type</option>
                     <option value="freelancer">Freelancer</option>
                     <option value="client">Client / Organization</option>
