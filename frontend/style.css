@@ -627,3 +627,414 @@ body > a {
     color: #6c4cff;
     text-decoration: none;
 }
+
+/* =================================
+   MODERN CLIENT & FREELANCER DASHBOARD
+================================= */
+
+body:has(.dashboard-container) {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    padding-bottom: 40px;
+}
+
+body:has(.dashboard-container) > h1 {
+    color: #172554;
+    font-size: 36px;
+    font-weight: 700;
+    margin-top: 55px;
+    margin-bottom: 12px;
+}
+
+body:has(.dashboard-container) > p {
+    color: #64748b;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+.dashboard-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    padding: 45px 25px;
+    max-width: 1150px;
+    margin: auto;
+}
+
+.dashboard-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: 0.3s ease;
+}
+
+.dashboard-card {
+    height: 100%;
+    min-height: 190px;
+    background: linear-gradient(145deg, #ffffff, #f5f3ff);
+    padding: 35px;
+    border-radius: 22px;
+    border: 1px solid #ddd6fe;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.10);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(#6366f1, #8b5cf6);
+}
+
+.dashboard-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.15);
+    border-color: #a5b4fc;
+}
+
+.dashboard-card h2 {
+    color: #312e81;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.dashboard-link:hover .dashboard-card h2 {
+    color: #6366f1;
+}
+
+body:has(.dashboard-container) > a {
+    display: block;
+    width: fit-content;
+    margin: 15px auto;
+    padding: 13px 28px;
+    background: linear-gradient(120deg, #4338ca, #7c3aed);
+    color: white;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+body:has(.dashboard-container) > a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+}
+
+@media (max-width: 650px) {
+    body:has(.dashboard-container) > h1 {
+        font-size: 28px;
+        margin-top: 35px;
+    }
+
+    .dashboard-container {
+        grid-template-columns: 1fr;
+        padding: 30px 20px;
+    }
+
+    .dashboard-card {
+        min-height: 145px;
+    }
+}
+/* Client and Freelancer Dashboard - New Card Design */
+
+body:has(.dashboard-container) {
+    background: #eef0ff;
+}
+
+.dashboard-container .dashboard-card {
+    background: white;
+    border: none;
+    border-radius: 20px;
+    padding: 35px;
+    min-height: 190px;
+    box-shadow: 0 8px 25px rgba(50, 40, 120, 0.12);
+}
+
+.dashboard-container .dashboard-card::before {
+    width: 100%;
+    height: 7px;
+    top: 0;
+    left: 0;
+    background: linear-gradient(90deg, #4f46e5, #a855f7);
+}
+
+.dashboard-container .dashboard-card h2 {
+    color: #312e81;
+    font-size: 23px;
+}
+
+.dashboard-container .dashboard-card p {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.dashboard-container .dashboard-link:hover .dashboard-card {
+    transform: translateY(-10px);
+    box-shadow: 0 16px 35px rgba(79, 70, 229, 0.2);
+}
+/* FINAL DASHBOARD DESIGN FIX */
+
+body:has(.dashboard-container) {
+    background: #eef0ff !important;
+}
+
+.dashboard-container .dashboard-card {
+    background: #ffffff !important;
+    border: 1px solid #ddd6fe !important;
+    border-radius: 20px !important;
+    padding: 35px !important;
+    min-height: 190px !important;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.15) !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.dashboard-container .dashboard-card::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 8px !important;
+    background: linear-gradient(90deg, #4f46e5, #a855f7) !important;
+}
+
+.dashboard-container .dashboard-card h2 {
+    color: #312e81 !important;
+    font-size: 23px !important;
+}
+
+.dashboard-container .dashboard-card p {
+    color: #64748b !important;
+}
+
+.dashboard-container .dashboard-link:hover .dashboard-card {
+    transform: translateY(-10px) !important;
+    box-shadow: 0 16px 35px rgba(79, 70, 229, 0.2) !important;
+}
+
+/* CLIENT DASHBOARD - NEW DESIGN */
+
+body:has(.dashboard-container) {
+    background: linear-gradient(135deg, #c7d2fe, #ddd6fe, #c4b5fd) !important;
+    min-height: 100vh;
+}
+body:has(.dashboard-container) > h1 {
+    font-size: 38px !important;
+    color: #1e1b4b !important;
+    margin-top: 45px !important;
+}
+
+.dashboard-container {
+    max-width: 1050px !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 28px !important;
+}
+
+.dashboard-container > .dashboard-link > .dashboard-card {
+    background: #ffffff !important;
+    border: none !important;
+    border-top: 8px solid #7c3aed !important;
+    border-radius: 18px !important;
+    padding: 32px !important;
+    min-height: 175px !important;
+    box-shadow: 0 12px 30px rgba(49, 46, 129, 0.13) !important;
+    transition: 0.3s ease !important;
+}
+
+.dashboard-container > .dashboard-link > .dashboard-card::before {
+    display: none !important;
+}
+
+.dashboard-container > .dashboard-link:hover > .dashboard-card {
+    transform: translateY(-9px) !important;
+    box-shadow: 0 18px 35px rgba(79, 70, 229, 0.22) !important;
+}
+
+.dashboard-container .dashboard-card h2 {
+    color: #5b21b6 !important;
+    font-size: 22px !important;
+}
+
+.dashboard-container .dashboard-card p {
+    color: #64748b !important;
+    line-height: 1.7 !important;
+}
+
+@media (max-width: 750px) {
+    .dashboard-container {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* FREELANCER MY PROFILE DESIGN */
+body.profile-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #c7d2fe, #ddd6fe, #c4b5fd) !important;
+    padding: 40px 20px;
+}
+
+
+body.profile-page > h1 {
+    color: white;
+    text-align: center;
+    font-size: 36px;
+    margin-top: 25px;
+}
+
+body.profile-page > p {
+    color: #64748b;
+    text-align: center;
+    margin-bottom: 30px;
+}
+body.profile-page .dashboard-container {
+    display: flex;
+    justify-content: center;
+    max-width: 100%;
+    padding: 20px;
+}
+
+body.profile-page .dashboard-card {
+    width: 100%;
+    max-width: 550px;
+    background: white !important;
+    border-radius: 22px;
+    padding: 40px !important;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+body.profile-page .dashboard-card::before {
+    display: none;
+}
+
+body.profile-page label {
+    display: block;
+    color: #312e81;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+body.profile-page input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #c4b5fd;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 15px;
+    outline: none;
+}
+
+body.profile-page input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+}
+
+body.profile-page button {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #818cf8, #8b5cf6, #6d28d9) !important;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+body.profile-page button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(79,70,229,0.25);
+}
+
+body.profile-page > a {
+    display: block;
+    width: fit-content;
+    margin: 20px auto;
+    padding: 13px 25px;
+    background: white;
+    color: #5b21b6;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+}
+/* POST PROJECT PAGE BACKGROUND */
+
+body.post-project-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #c7d2fe, #ddd6fe, #c4b5fd) !important;
+}
+/* POST PROJECT FORM DESIGN */
+
+body.post-project-page form {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 40px;
+    background: white !important;
+    border-radius: 22px;
+    border-top: 8px solid #7c3aed;
+    box-shadow: 0 15px 40px rgba(79, 70, 229, 0.15);
+}
+
+/* Form Labels */
+body.post-project-page label {
+    display: block;
+    color: #4c1d95;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* Input Fields */
+body.post-project-page input,
+body.post-project-page textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    border: 1px solid #ddd6fe;
+    border-radius: 12px;
+    background: #faf9ff;
+    font-size: 15px;
+    color: #312e81;
+    outline: none;
+    transition: 0.3s;
+}
+
+/* Focus Effect */
+body.post-project-page input:focus,
+body.post-project-page textarea:focus {
+    border-color: #8b5cf6;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+}
+
+/* Post Project Button */
+body.post-project-page button {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #818cf8, #8b5cf6, #6d28d9);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+body.post-project-page button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+}

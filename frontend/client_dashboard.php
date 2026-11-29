@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -28,32 +29,42 @@ if ($_SESSION['account_type'] != 'client') {
 
     <div class="dashboard-container">
 
-        <div class="dashboard-card">
-            <h2>My Profile</h2>
-            <p>Manage your client profile and information.</p>
-        </div>
+        <!-- My Profile -->
+        <a href="client_profile.php" class="dashboard-link">
+            <div class="dashboard-card">
+                <h2>My Profile</h2>
+                <p>Manage your client profile and information.</p>
+            </div>
+        </a>
 
-        <div class="dashboard-card">
-            <h2>Post a Project</h2>
-            <p>Post your AI project requirements.</p>
-        </div>
+        <a href="post_project.php" class="dashboard-link">
+    <div class="dashboard-card">
+        <h2>Post a Project</h2>
+        <p>Post your AI project requirements.</p>
+    </div>
+</a>
 
-        <div class="dashboard-card">
-            <h2>My Posted Projects</h2>
-            <p>View and manage your projects.</p>
-        </div>
+        <a href="my_posted_projects.php" class="dashboard-link">
+    <div class="dashboard-card">
+        <h2>My Posted Projects</h2>
+        <p>View and manage your projects.</p>
+    </div>
+</a>
 
-       <div class="dashboard-card">
-    <h2>View Proposals</h2>
-    <p>Review proposals from freelancers.</p>
-    <a href="view_proposals.php">View Proposals</a>
-</div>
+        <a href="view_proposals.php" class="dashboard-link">
+    <div class="dashboard-card">
+        <h2>View Proposals</h2>
+        <p>Review proposals from freelancers.</p>
+    </div>
+</a>
 
-        <div class="dashboard-card">
-            <h2>Payments</h2>
-            <p>Manage your project payments.</p>
-        </div>
 
+        <a href="client_payments.php" class="dashboard-link">
+    <div class="dashboard-card">
+        <h2>Payments</h2>
+        <p>Manage your project payments.</p>
+    </div>
+</a>
     </div>
 
     <a href="logout.php">Logout</a>

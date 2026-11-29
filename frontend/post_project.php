@@ -53,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <title>Post a Project</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="post-project-page">
 
     <h1>Post Your AI Project</h1>
     <p>Share your project requirements with talented AI freelancers.</p>
