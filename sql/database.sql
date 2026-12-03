@@ -1,2 +1,0 @@
--- AI Freelancing Platform Database
--- SQL tables will be added here.

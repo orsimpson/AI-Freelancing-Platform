@@ -3,7 +3,7 @@
 $host = "localhost";
 $username = "root";
 $password = "";
-$database = "ai_freelancing";
+$database = "ai_freelancing_submission";
 
 $conn = new mysqli($host, $username, $password, $database);
 
