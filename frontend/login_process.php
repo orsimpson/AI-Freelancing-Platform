@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once 'config/db.php';
@@ -28,13 +27,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['full_name'] = $user['full_name'];
             $_SESSION['email'] = $user['email'];
             $_SESSION['account_type'] = $user['account_type'];
-if ($user['account_type'] == 'freelancer') {
-    header("Location: freelancer_dashboard.php");
-} else {
-    header("Location: client_dashboard.php");
-}
 
-exit();
+            $stmt->close();
+
+            if ($user['account_type'] == 'freelancer') {
+                header("Location: freelancer_dashboard.php");
+
+            } elseif ($user['account_type'] == 'client') {
+                header("Location: client_dashboard.php");
+
+            } elseif ($user['account_type'] == 'admin') {
+                header("Location: admin_dashboard.php");
+
+            } elseif ($user['account_type'] == 'manager') {
+                header("Location: manager_dashboard.php");
+
+            } else {
+                echo "Invalid account type!";
+                exit();
+            }
+
+            exit();
+
         } else {
             echo "Incorrect password!";
         }
