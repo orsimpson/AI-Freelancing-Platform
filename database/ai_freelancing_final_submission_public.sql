@@ -1,18 +1,15 @@
--- Sanitized public demo database export
--- Demo user emails and names anonymized; all demo accounts use DemoOnly123!
--- Do not use these demo credentials in production.
 -- phpMyAdmin SQL Dump
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2026 at 02:34 PM
+-- Generation Time: Dec 04, 2026 at 03:33 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.4.28
 
+SET FOREIGN_KEY_CHECKS=0;
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
-SET time_zone = "+00:00";
 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -21,11 +18,9 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `ai_freelancing_submission`
---
-CREATE DATABASE IF NOT EXISTS `ai_freelancing_submission` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `ai_freelancing_submission`;
-
+-- Database: `ai_freelancing_import_test3`
+CREATE DATABASE IF NOT EXISTS `ai_freelancing_import_test3` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `ai_freelancing_import_test3`;
 DELIMITER $$
 --
 -- Procedures
@@ -116,6 +111,10 @@ CREATE TABLE `ai_services` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `ai_services`:
+--
+
+--
 -- Dumping data for table `ai_services`
 --
 
@@ -127,7 +126,9 @@ INSERT INTO `ai_services` (`service_id`, `service_name`, `description`) VALUES
 (5, 'NLP Solutions', 'Build natural language processing applications'),
 (6, 'AI Content Generation', 'Generate content using AI'),
 (7, 'AI Automation', 'Automate tasks using AI'),
-(8, 'Predictive Analytics', 'Create predictive data models');
+(8, 'Predictive Analytics', 'Create predictive data models'),
+(9, 'Deep Learning Solutions', 'Develop deep learning models and neural network applications'),
+(10, 'Generative AI Application Development', 'Develop applications using generative AI technologies');
 
 -- --------------------------------------------------------
 
@@ -143,6 +144,10 @@ CREATE TABLE `ai_skills` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `ai_skills`:
+--
+
+--
 -- Dumping data for table `ai_skills`
 --
 
@@ -154,7 +159,23 @@ INSERT INTO `ai_skills` (`skill_id`, `skill_name`, `category`) VALUES
 (5, 'Computer Vision', 'AI'),
 (6, 'Prompt Engineering', 'AI'),
 (7, 'Data Analysis', 'Data'),
-(8, 'Chatbot Development', 'AI');
+(8, 'Chatbot Development', 'AI'),
+(9, 'Generative AI', 'AI'),
+(10, 'Data Analytics', 'Data'),
+(11, 'PHP', 'Programming'),
+(12, 'MySQL', 'Database'),
+(13, 'HTML', 'Web Development'),
+(14, 'CSS', 'Web Development'),
+(15, 'Flutter', 'Mobile Development'),
+(16, 'Dart', 'Programming'),
+(17, 'Firebase', 'Database'),
+(18, 'JavaScript', 'Programming'),
+(19, 'SQL', 'Database'),
+(20, 'Pandas', 'Data Science'),
+(21, 'Figma', 'Design'),
+(22, 'UI Design', 'Design'),
+(23, 'UX Design', 'Design'),
+(24, 'Scikit-learn', 'Machine Learning');
 
 -- --------------------------------------------------------
 
@@ -173,6 +194,16 @@ CREATE TABLE `assignments` (
   `end_date` date DEFAULT NULL,
   `status` enum('in_progress','completed','cancelled') DEFAULT 'in_progress'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- RELATIONSHIPS FOR TABLE `assignments`:
+--   `project_id`
+--       `projects` -> `project_id`
+--   `freelancer_id`
+--       `users` -> `user_id`
+--   `proposal_id`
+--       `proposals` -> `proposal_id`
+--
 
 --
 -- Dumping data for table `assignments`
@@ -200,6 +231,23 @@ CREATE TABLE `complaints` (
   `resolved_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- RELATIONSHIPS FOR TABLE `complaints`:
+--   `reported_against`
+--       `users` -> `user_id`
+--   `assignment_id`
+--       `assignments` -> `assignment_id`
+--   `reported_by`
+--       `users` -> `user_id`
+--
+
+--
+-- Dumping data for table `complaints`
+--
+
+INSERT INTO `complaints` (`complaint_id`, `assignment_id`, `reported_by`, `reported_against`, `subject`, `description`, `status`, `created_at`, `resolved_at`) VALUES
+(1, 1, 6, 5, 'Project Delivery Concern', 'The client reported a concern regarding the final project delivery and requested clarification from the freelancer.', 'resolved', '2026-12-04 19:59:48', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -214,24 +262,46 @@ CREATE TABLE `freelancer_services` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `freelancer_services`:
+--   `freelancer_id`
+--       `users` -> `user_id`
+--   `service_id`
+--       `ai_services` -> `service_id`
+--
+
+--
 -- Dumping data for table `freelancer_services`
 --
 
 INSERT INTO `freelancer_services` (`freelancer_id`, `service_id`, `rate`) VALUES
 (1, 1, 100.00),
 (1, 3, 100.00),
+(1, 6, 150.00),
+(1, 7, 200.00),
 (2, 1, 100.00),
 (2, 3, 100.00),
+(2, 5, 180.00),
+(2, 6, 150.00),
 (3, 1, 100.00),
 (3, 3, 100.00),
+(3, 5, 180.00),
+(3, 9, 250.00),
 (5, 1, 100.00),
+(5, 2, 250.00),
 (5, 3, 100.00),
+(5, 7, 200.00),
 (7, 1, 100.00),
+(7, 2, 300.00),
 (7, 3, 100.00),
+(7, 4, 280.00),
 (8, 1, 100.00),
 (8, 3, 100.00),
+(8, 8, 220.00),
+(8, 10, 300.00),
 (11, 1, 100.00),
-(11, 3, 100.00);
+(11, 3, 100.00),
+(11, 5, 200.00),
+(11, 10, 300.00);
 
 -- --------------------------------------------------------
 
@@ -247,24 +317,68 @@ CREATE TABLE `freelancer_skills` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `freelancer_skills`:
+--   `freelancer_id`
+--       `users` -> `user_id`
+--   `skill_id`
+--       `ai_skills` -> `skill_id`
+--
+
+--
 -- Dumping data for table `freelancer_skills`
 --
 
 INSERT INTO `freelancer_skills` (`freelancer_id`, `skill_id`, `proficiency`) VALUES
 (1, 1, 'intermediate'),
 (1, 3, 'intermediate'),
+(1, 4, 'intermediate'),
+(1, 6, 'intermediate'),
+(1, 8, 'intermediate'),
+(1, 9, 'beginner'),
 (2, 1, 'intermediate'),
+(2, 2, 'intermediate'),
 (2, 3, 'intermediate'),
+(2, 4, 'intermediate'),
+(2, 5, 'intermediate'),
+(2, 6, 'intermediate'),
+(2, 8, 'beginner'),
+(2, 9, 'intermediate'),
 (3, 1, 'intermediate'),
 (3, 3, 'intermediate'),
+(3, 4, 'intermediate'),
+(3, 7, 'intermediate'),
+(3, 8, 'intermediate'),
+(3, 9, 'beginner'),
+(3, 10, 'intermediate'),
 (5, 1, 'intermediate'),
 (5, 3, 'intermediate'),
+(5, 11, 'intermediate'),
+(5, 12, 'intermediate'),
+(5, 13, 'intermediate'),
+(5, 14, 'intermediate'),
 (7, 1, 'intermediate'),
+(7, 2, 'intermediate'),
 (7, 3, 'intermediate'),
+(7, 4, 'beginner'),
+(7, 5, 'intermediate'),
+(7, 11, 'intermediate'),
+(7, 12, 'intermediate'),
+(7, 13, 'intermediate'),
+(7, 14, 'intermediate'),
 (8, 1, 'intermediate'),
+(8, 2, 'intermediate'),
 (8, 3, 'intermediate'),
+(8, 5, 'intermediate'),
+(8, 7, 'intermediate'),
+(8, 9, 'intermediate'),
+(8, 10, 'beginner'),
 (11, 1, 'intermediate'),
-(11, 3, 'intermediate');
+(11, 3, 'intermediate'),
+(11, 4, 'intermediate'),
+(11, 6, 'intermediate'),
+(11, 7, 'intermediate'),
+(11, 8, 'intermediate'),
+(11, 9, 'intermediate');
 
 -- --------------------------------------------------------
 
@@ -284,20 +398,28 @@ CREATE TABLE `payments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `payments`:
+--   `assignment_id`
+--       `assignments` -> `assignment_id`
+--   `project_id`
+--       `projects` -> `project_id`
+--
+
+--
 -- Dumping data for table `payments`
 --
 
 INSERT INTO `payments` (`payment_id`, `project_id`, `amount`, `payment_method`, `payment_status`, `payment_date`, `assignment_id`) VALUES
-(1, 1, 25000.00, 'Bank Transfer', 'completed', '2026-11-29 18:30:00', 1),
-(2, 2, 70000.00, 'Credit Card', 'pending', '2026-11-30 18:30:00', NULL),
-(3, 3, 85000.00, 'PayPal', 'pending', '2026-12-01 18:30:00', NULL),
-(4, 4, 55000.00, 'Bank Transfer', 'pending', '2026-12-02 18:30:00', NULL),
-(5, 5, 22000.00, 'Credit Card', 'pending', '2026-12-03 18:30:00', NULL),
-(6, 6, 40000.00, 'PayPal', 'failed', '2026-12-04 18:30:00', NULL),
-(7, 7, 50000.00, 'Bank Transfer', 'pending', '2026-12-05 18:30:00', NULL),
-(8, 8, 28000.00, 'Credit Card', 'pending', '2026-12-06 18:30:00', NULL),
-(9, 9, 75000.00, 'PayPal', 'pending', '2026-12-07 18:30:00', NULL),
-(10, 10, 45000.00, 'Bank Transfer', 'pending', '2026-12-08 18:30:00', NULL);
+(1, 1, 25000.00, 'Bank Transfer', 'completed', '2026-11-30 00:00:00', 1),
+(2, 2, 70000.00, 'Credit Card', 'pending', '2026-12-01 00:00:00', NULL),
+(3, 3, 85000.00, 'PayPal', 'pending', '2026-12-02 00:00:00', NULL),
+(4, 4, 55000.00, 'Bank Transfer', 'pending', '2026-12-03 00:00:00', NULL),
+(5, 5, 22000.00, 'Credit Card', 'pending', '2026-12-04 00:00:00', NULL),
+(6, 6, 40000.00, 'PayPal', 'failed', '2026-12-05 00:00:00', NULL),
+(7, 7, 50000.00, 'Bank Transfer', 'pending', '2026-12-06 00:00:00', NULL),
+(8, 8, 28000.00, 'Credit Card', 'pending', '2026-12-07 00:00:00', NULL),
+(9, 9, 75000.00, 'PayPal', 'pending', '2026-12-08 00:00:00', NULL),
+(10, 10, 45000.00, 'Bank Transfer', 'pending', '2026-12-09 00:00:00', NULL);
 
 --
 -- Triggers `payments`
@@ -354,20 +476,26 @@ CREATE TABLE `projects` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `projects`:
+--   `client_id`
+--       `users` -> `user_id`
+--
+
+--
 -- Dumping data for table `projects`
 --
 
 INSERT INTO `projects` (`project_id`, `client_id`, `project_title`, `description`, `required_skills`, `budget`, `deadline`, `status`, `created_at`) VALUES
-(1, 6, 'AI Chatbot Development', 'I need an AI chatbot for my business website.', 'Python, Machine Learning, NLP', 50000.00, '2026-12-15', 'completed', '2026-11-29 08:06:07'),
-(2, 6, 'E-commerce Website', 'Develop an online shopping website.', 'PHP, MySQL, HTML, CSS', 75000.00, '2027-01-15', 'open', '2026-12-02 07:26:06'),
-(3, 9, 'Mobile App Development', 'Create a mobile application for business.', 'Flutter, Dart, Firebase', 90000.00, '2027-01-20', 'open', '2026-12-02 07:26:06'),
-(4, 10, 'AI Chatbot System', 'Build an AI chatbot for customer support.', 'Python, NLP, Machine Learning', 60000.00, '2027-01-25', 'open', '2026-12-02 07:26:06'),
-(5, 6, 'Portfolio Website', 'Create a personal portfolio website.', 'HTML, CSS, JavaScript', 25000.00, '2027-01-10', 'open', '2026-12-02 07:26:06'),
-(6, 9, 'Database Management System', 'Develop a database management solution.', 'MySQL, PHP, SQL', 45000.00, '2027-02-01', 'open', '2026-12-02 07:26:06'),
-(7, 10, 'Data Analysis Project', 'Analyze business data and generate reports.', 'Python, Pandas, Data Analysis', 55000.00, '2027-02-05', 'open', '2026-12-02 07:26:06'),
-(8, 6, 'UI UX Design', 'Design a modern user-friendly website interface.', 'Figma, UI Design, UX Design', 30000.00, '2027-02-10', 'open', '2026-12-02 07:26:06'),
-(9, 9, 'Machine Learning Model', 'Develop a prediction model using machine learning.', 'Python, Scikit-learn, ML', 80000.00, '2027-02-15', 'open', '2026-12-02 07:26:06'),
-(10, 10, 'Business Website', 'Develop a responsive business website.', 'HTML, CSS, PHP, MySQL', 50000.00, '2027-02-20', 'open', '2026-12-02 07:26:06');
+(1, 6, 'AI Chatbot Development', 'I need an AI chatbot for my business website.', 'Python, Machine Learning, NLP', 50000.00, '2026-12-15', 'completed', '2026-11-29 13:36:07'),
+(2, 6, 'E-commerce Website', 'Develop an online shopping website.', 'PHP, MySQL, HTML, CSS', 75000.00, '2027-01-15', 'open', '2026-12-02 12:56:06'),
+(3, 9, 'Mobile App Development', 'Create a mobile application for business.', 'Flutter, Dart, Firebase', 90000.00, '2027-01-20', 'open', '2026-12-02 12:56:06'),
+(4, 10, 'AI Chatbot System', 'Build an AI chatbot for customer support.', 'Python, NLP, Machine Learning', 60000.00, '2027-01-25', 'open', '2026-12-02 12:56:06'),
+(5, 6, 'Portfolio Website', 'Create a personal portfolio website.', 'HTML, CSS, JavaScript', 25000.00, '2027-01-10', 'open', '2026-12-02 12:56:06'),
+(6, 9, 'Database Management System', 'Develop a database management solution.', 'MySQL, PHP, SQL', 45000.00, '2027-02-01', 'open', '2026-12-02 12:56:06'),
+(7, 10, 'Data Analysis Project', 'Analyze business data and generate reports.', 'Python, Pandas, Data Analysis', 55000.00, '2027-02-05', 'open', '2026-12-02 12:56:06'),
+(8, 6, 'UI UX Design', 'Design a modern user-friendly website interface.', 'Figma, UI Design, UX Design', 30000.00, '2027-02-10', 'open', '2026-12-02 12:56:06'),
+(9, 9, 'Machine Learning Model', 'Develop a prediction model using machine learning.', 'Python, Scikit-learn, ML', 80000.00, '2027-02-15', 'open', '2026-12-02 12:56:06'),
+(10, 10, 'Business Website', 'Develop a responsive business website.', 'HTML, CSS, PHP, MySQL', 50000.00, '2027-02-20', 'open', '2026-12-02 12:56:06');
 
 -- --------------------------------------------------------
 
@@ -416,30 +544,50 @@ CREATE TABLE `project_skills` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `project_skills`:
+--   `project_id`
+--       `projects` -> `project_id`
+--   `skill_id`
+--       `ai_skills` -> `skill_id`
+--
+
+--
 -- Dumping data for table `project_skills`
 --
 
 INSERT INTO `project_skills` (`project_id`, `skill_id`) VALUES
 (1, 1),
 (1, 3),
-(2, 1),
-(2, 3),
-(3, 1),
-(3, 3),
+(1, 4),
+(2, 11),
+(2, 12),
+(2, 13),
+(2, 14),
+(3, 15),
+(3, 16),
+(3, 17),
 (4, 1),
 (4, 3),
-(5, 1),
-(5, 3),
-(6, 1),
-(6, 3),
-(7, 1),
+(4, 4),
+(5, 13),
+(5, 14),
+(5, 18),
+(6, 11),
+(6, 12),
+(6, 19),
 (7, 3),
-(8, 1),
-(8, 3),
+(7, 7),
+(7, 20),
+(8, 21),
+(8, 22),
+(8, 23),
 (9, 1),
 (9, 3),
-(10, 1),
-(10, 3);
+(9, 24),
+(10, 11),
+(10, 12),
+(10, 13),
+(10, 14);
 
 -- --------------------------------------------------------
 
@@ -460,21 +608,29 @@ CREATE TABLE `proposals` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `proposals`:
+--   `project_id`
+--       `projects` -> `project_id`
+--   `freelancer_id`
+--       `users` -> `user_id`
+--
+
+--
 -- Dumping data for table `proposals`
 --
 
 INSERT INTO `proposals` (`proposal_id`, `project_id`, `freelancer_id`, `proposal_description`, `proposed_budget`, `duration`, `status`, `submitted_at`) VALUES
-(1, 1, 5, 'I am an experienced software developer with knowledge of Python and AI development. I can build a user-friendly AI chatbot that understands user questions and provides accurate responses. I will focus on creating an efficient and reliable solution within the agreed deadline.', 25000.00, 14, 'accepted', '2026-11-29 09:02:20'),
-(3, 2, 7, 'I can develop a professional e-commerce website.', 70000.00, 20, 'pending', '2026-12-02 07:26:50'),
-(4, 3, 8, 'I have experience in Flutter mobile app development.', 85000.00, 30, 'pending', '2026-12-02 07:26:50'),
-(5, 4, 11, 'I can build an AI chatbot using Python and NLP.', 55000.00, 15, 'pending', '2026-12-02 07:26:50'),
-(6, 5, 7, 'I can design a responsive portfolio website.', 22000.00, 10, 'pending', '2026-12-02 07:26:50'),
-(7, 6, 8, 'I have strong experience in MySQL database development.', 40000.00, 18, 'pending', '2026-12-02 07:26:50'),
-(8, 7, 11, 'I can analyze datasets and create detailed reports.', 50000.00, 14, 'pending', '2026-12-02 07:26:50'),
-(9, 8, 7, 'I can create a modern UI UX design using Figma.', 28000.00, 12, 'pending', '2026-12-02 07:26:50'),
-(10, 9, 8, 'I can develop a machine learning prediction model.', 75000.00, 25, 'pending', '2026-12-02 07:26:50'),
-(11, 2, 5, 'I can develop a responsive e-commerce website using PHP, MySQL, HTML and CSS.', 70000.00, 20, 'pending', '2026-12-03 16:30:56'),
-(12, 3, 5, 'I can develop a responsive e-commerce website using PHP, MySQL, HTML and CSS. I will create a user-friendly interface with product management and database integration.', 70000.00, 20, 'pending', '2026-12-03 16:40:07');
+(1, 1, 5, 'I am an experienced software developer with knowledge of Python and AI development. I can build a user-friendly AI chatbot that understands user questions and provides accurate responses. I will focus on creating an efficient and reliable solution within the agreed deadline.', 25000.00, 14, 'accepted', '2026-11-29 14:32:20'),
+(3, 2, 7, 'I can develop a professional e-commerce website.', 70000.00, 20, 'pending', '2026-12-02 12:56:50'),
+(4, 3, 8, 'I have experience in Flutter mobile app development.', 85000.00, 30, 'pending', '2026-12-02 12:56:50'),
+(5, 4, 11, 'I can build an AI chatbot using Python and NLP.', 55000.00, 15, 'pending', '2026-12-02 12:56:50'),
+(6, 5, 7, 'I can design a responsive portfolio website.', 22000.00, 10, 'pending', '2026-12-02 12:56:50'),
+(7, 6, 8, 'I have strong experience in MySQL database development.', 40000.00, 18, 'pending', '2026-12-02 12:56:50'),
+(8, 7, 11, 'I can analyze datasets and create detailed reports.', 50000.00, 14, 'pending', '2026-12-02 12:56:50'),
+(9, 8, 7, 'I can create a modern UI UX design using Figma.', 28000.00, 12, 'pending', '2026-12-02 12:56:50'),
+(10, 9, 8, 'I can develop a machine learning prediction model.', 75000.00, 25, 'pending', '2026-12-02 12:56:50'),
+(11, 2, 5, 'I can develop a responsive e-commerce website using PHP, MySQL, HTML and CSS.', 70000.00, 20, 'pending', '2026-12-03 22:00:56'),
+(12, 3, 5, 'I can develop a responsive e-commerce website using PHP, MySQL, HTML and CSS. I will create a user-friendly interface with product management and database integration.', 70000.00, 20, 'pending', '2026-12-03 22:10:07');
 
 --
 -- Triggers `proposals`
@@ -527,11 +683,21 @@ CREATE TABLE `reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- RELATIONSHIPS FOR TABLE `reviews`:
+--   `assignment_id`
+--       `assignments` -> `assignment_id`
+--   `reviewer_id`
+--       `users` -> `user_id`
+--   `reviewee_id`
+--       `users` -> `user_id`
+--
+
+--
 -- Dumping data for table `reviews`
 --
 
 INSERT INTO `reviews` (`review_id`, `assignment_id`, `reviewer_id`, `reviewee_id`, `rating`, `comment`, `review_date`) VALUES
-(1, 1, 6, 5, 5, 'Good quality work and professional service.', '2026-12-03 06:20:19');
+(1, 1, 6, 5, 5, 'Good quality work and professional service.', '2026-12-03 11:50:19');
 
 -- --------------------------------------------------------
 
@@ -550,9 +716,12 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `users`
+-- RELATIONSHIPS FOR TABLE `users`:
 --
 
+--
+-- Dumping data for table `users`
+--
 INSERT INTO `users` (`user_id`, `full_name`, `email`, `account_type`, `password`, `created_at`) VALUES
 (1, 'Demo User 1', 'demo1@example.com', 'freelancer', '$2y$12$PNk7AEYNih33/QQs4Sxw5eF4UOSdHE0aO8wbgDu1hqaRh3OO0WRd.', '2026-11-28 15:47:16'),
 (2, 'Demo User 2', 'demo2@example.com', 'freelancer', '$2y$12$PNk7AEYNih33/QQs4Sxw5eF4UOSdHE0aO8wbgDu1hqaRh3OO0WRd.', '2026-11-28 15:53:43'),
@@ -571,7 +740,7 @@ INSERT INTO `users` (`user_id`, `full_name`, `email`, `account_type`, `password`
 -- Indexes for dumped tables
 --
 
---
+--s
 -- Indexes for table `ai_services`
 --
 ALTER TABLE `ai_services`
@@ -672,13 +841,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `ai_services`
 --
 ALTER TABLE `ai_services`
-  MODIFY `service_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `service_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `ai_skills`
 --
 ALTER TABLE `ai_skills`
-  MODIFY `skill_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `skill_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT for table `assignments`
@@ -690,7 +859,7 @@ ALTER TABLE `assignments`
 -- AUTO_INCREMENT for table `complaints`
 --
 ALTER TABLE `complaints`
-  MODIFY `complaint_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `complaint_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -810,6 +979,7 @@ ALTER TABLE `reviews`
   ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`assignment_id`),
   ADD CONSTRAINT `reviews_ibfk_2` FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`user_id`),
   ADD CONSTRAINT `reviews_ibfk_3` FOREIGN KEY (`reviewee_id`) REFERENCES `users` (`user_id`);
+SET FOREIGN_KEY_CHECKS=1;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
