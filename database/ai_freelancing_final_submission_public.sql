@@ -18,15 +18,15 @@ START TRANSACTION;
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `ai_freelancing_import_test3`
-CREATE DATABASE IF NOT EXISTS `ai_freelancing_import_test3` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `ai_freelancing_import_test3`;
+-- Database: `ai_freelancing_submission`
+CREATE DATABASE IF NOT EXISTS `ai_freelancing_submission` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `ai_freelancing_submission`;
 DELIMITER $$
 --
 -- Procedures
 --
 DROP PROCEDURE IF EXISTS `get_client_projects`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `get_client_projects` (IN `p_client_id` INT)   BEGIN
+CREATE PROCEDURE `get_client_projects` (IN `p_client_id` INT)   BEGIN
     SELECT
         p.project_id,
         p.project_title,
@@ -47,7 +47,7 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `get_client_projects` (IN `p_client_
 END$$
 
 DROP PROCEDURE IF EXISTS `get_project_proposals`$$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `get_project_proposals` (IN `p_project_id` INT)   BEGIN
+CREATE PROCEDURE `get_project_proposals` (IN `p_project_id` INT)   BEGIN
     SELECT
         pr.proposal_id,
         u.full_name AS freelancer_name,
@@ -66,12 +66,12 @@ END$$
 -- Functions
 --
 DROP FUNCTION IF EXISTS `calculate_platform_fee`$$
-CREATE DEFINER=`root`@`localhost` FUNCTION `calculate_platform_fee` (`payment_amount` DECIMAL(10,2)) RETURNS DECIMAL(10,2) DETERMINISTIC BEGIN
+CREATE FUNCTION `calculate_platform_fee` (`payment_amount` DECIMAL(10,2)) RETURNS DECIMAL(10,2) DETERMINISTIC BEGIN
     RETURN payment_amount * 0.10;
 END$$
 
 DROP FUNCTION IF EXISTS `get_proposal_count`$$
-CREATE DEFINER=`root`@`localhost` FUNCTION `get_proposal_count` (`p_project_id` INT) RETURNS INT(11) DETERMINISTIC READS SQL DATA BEGIN
+CREATE FUNCTION `get_proposal_count` (`p_project_id` INT) RETURNS INT(11) DETERMINISTIC READS SQL DATA BEGIN
     DECLARE total INT;
 
     SELECT COUNT(*)
@@ -83,7 +83,7 @@ CREATE DEFINER=`root`@`localhost` FUNCTION `get_proposal_count` (`p_project_id` 
 END$$
 
 DROP FUNCTION IF EXISTS `get_total_project_payment`$$
-CREATE DEFINER=`root`@`localhost` FUNCTION `get_total_project_payment` (`p_project_id` INT) RETURNS DECIMAL(10,2) DETERMINISTIC READS SQL DATA BEGIN
+CREATE FUNCTION `get_total_project_payment` (`p_project_id` INT) RETURNS DECIMAL(10,2) DETERMINISTIC READS SQL DATA BEGIN
     DECLARE total DECIMAL(10,2);
 
     SELECT COALESCE(SUM(amount), 0)
@@ -424,36 +424,58 @@ INSERT INTO `payments` (`payment_id`, `project_id`, `amount`, `payment_method`, 
 --
 -- Triggers `payments`
 --
-DROP TRIGGER IF EXISTS `update_assignment_after_payment`;
 DELIMITER $$
-CREATE TRIGGER `update_assignment_after_payment` AFTER UPDATE ON `payments` FOR EACH ROW BEGIN
-    IF NEW.payment_status = 'completed'
-       AND OLD.payment_status <> 'completed'
-       AND NEW.assignment_id IS NOT NULL THEN
 
+DROP PROCEDURE IF EXISTS sync_assignment_payment$$
+CREATE PROCEDURE sync_assignment_payment(IN p_assignment_id INT)
+BEGIN
+    DECLARE v_agreed  DECIMAL(10,2);
+    DECLARE v_project INT;
+    DECLARE v_paid    DECIMAL(10,2);
+
+    SELECT agreed_amount, project_id
+      INTO v_agreed, v_project
+      FROM assignments
+     WHERE assignment_id = p_assignment_id;
+
+    SELECT COALESCE(SUM(amount), 0)
+      INTO v_paid
+      FROM payments
+     WHERE assignment_id = p_assignment_id
+       AND payment_status = 'completed';
+
+    -- Only close the work once the agreed amount is fully paid
+    IF v_paid >= v_agreed THEN
         UPDATE assignments
-        SET status = 'completed',
-            end_date = CURRENT_DATE
-        WHERE assignment_id = NEW.assignment_id;
-
-    END IF;
-END
-$$
-DELIMITER ;
-DROP TRIGGER IF EXISTS `update_project_after_payment`;
-DELIMITER $$
-CREATE TRIGGER `update_project_after_payment` AFTER UPDATE ON `payments` FOR EACH ROW BEGIN
-    IF NEW.payment_status = 'completed'
-       AND OLD.payment_status <> 'completed'
-       AND NEW.assignment_id IS NOT NULL THEN
+           SET status = 'completed', end_date = CURRENT_DATE
+         WHERE assignment_id = p_assignment_id;
 
         UPDATE projects
-        SET status = 'completed'
-        WHERE project_id = NEW.project_id;
-
+           SET status = 'completed'
+         WHERE project_id = v_project;
     END IF;
-END
-$$
+END$$
+
+DROP TRIGGER IF EXISTS trg_payment_after_insert$$
+CREATE TRIGGER trg_payment_after_insert AFTER INSERT ON payments
+FOR EACH ROW
+BEGIN
+    IF NEW.payment_status = 'completed' AND NEW.assignment_id IS NOT NULL THEN
+        CALL sync_assignment_payment(NEW.assignment_id);
+    END IF;
+END$$
+
+DROP TRIGGER IF EXISTS trg_payment_after_update$$
+CREATE TRIGGER trg_payment_after_update AFTER UPDATE ON payments
+FOR EACH ROW
+BEGIN
+    IF NEW.payment_status = 'completed'
+       AND OLD.payment_status <> 'completed'
+       AND NEW.assignment_id IS NOT NULL THEN
+        CALL sync_assignment_payment(NEW.assignment_id);
+    END IF;
+END$$
+
 DELIMITER ;
 
 -- --------------------------------------------------------
@@ -739,8 +761,6 @@ INSERT INTO `users` (`user_id`, `full_name`, `email`, `account_type`, `password`
 --
 -- Indexes for dumped tables
 --
-
---s
 -- Indexes for table `ai_services`
 --
 ALTER TABLE `ai_services`
@@ -899,7 +919,7 @@ ALTER TABLE `users`
 DROP TABLE IF EXISTS `project_payment_details`;
 
 DROP VIEW IF EXISTS `project_payment_details`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `project_payment_details`  AS SELECT `p`.`project_id` AS `project_id`, `p`.`project_title` AS `project_title`, `u`.`full_name` AS `client_name`, `py`.`amount` AS `amount`, `py`.`payment_method` AS `payment_method`, `py`.`payment_status` AS `payment_status`, `py`.`payment_date` AS `payment_date` FROM ((`projects` `p` join `users` `u` on(`p`.`client_id` = `u`.`user_id`)) join `payments` `py` on(`p`.`project_id` = `py`.`project_id`)) ;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `project_payment_details`  AS SELECT `p`.`project_id` AS `project_id`, `p`.`project_title` AS `project_title`, `u`.`full_name` AS `client_name`, `py`.`amount` AS `amount`, `py`.`payment_method` AS `payment_method`, `py`.`payment_status` AS `payment_status`, `py`.`payment_date` AS `payment_date` FROM ((`projects` `p` join `users` `u` on(`p`.`client_id` = `u`.`user_id`)) join `payments` `py` on(`p`.`project_id` = `py`.`project_id`)) ;
 
 -- --------------------------------------------------------
 
@@ -909,7 +929,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `project_proposal_details`;
 
 DROP VIEW IF EXISTS `project_proposal_details`;
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `project_proposal_details`  AS SELECT `p`.`project_id` AS `project_id`, `p`.`project_title` AS `project_title`, `u`.`full_name` AS `freelancer_name`, `pr`.`proposed_budget` AS `proposed_budget`, `pr`.`duration` AS `duration`, `pr`.`status` AS `proposal_status`, `pr`.`submitted_at` AS `submitted_at` FROM ((`projects` `p` join `proposals` `pr` on(`p`.`project_id` = `pr`.`project_id`)) join `users` `u` on(`pr`.`freelancer_id` = `u`.`user_id`)) ;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `project_proposal_details`  AS SELECT `p`.`project_id` AS `project_id`, `p`.`project_title` AS `project_title`, `u`.`full_name` AS `freelancer_name`, `pr`.`proposed_budget` AS `proposed_budget`, `pr`.`duration` AS `duration`, `pr`.`status` AS `proposal_status`, `pr`.`submitted_at` AS `submitted_at` FROM ((`projects` `p` join `proposals` `pr` on(`p`.`project_id` = `pr`.`project_id`)) join `users` `u` on(`pr`.`freelancer_id` = `u`.`user_id`)) ;
 
 --
 -- Constraints for dumped tables
@@ -979,6 +999,25 @@ ALTER TABLE `reviews`
   ADD CONSTRAINT `reviews_ibfk_1` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`assignment_id`),
   ADD CONSTRAINT `reviews_ibfk_2` FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`user_id`),
   ADD CONSTRAINT `reviews_ibfk_3` FOREIGN KEY (`reviewee_id`) REFERENCES `users` (`user_id`);
+--
+-- Additional integrity constraints
+--
+ALTER TABLE projects
+  ADD CONSTRAINT chk_project_budget CHECK (budget > 0);
+
+ALTER TABLE proposals
+  ADD CONSTRAINT chk_proposal_budget   CHECK (proposed_budget > 0),
+  ADD CONSTRAINT chk_proposal_duration CHECK (duration > 0);
+
+ALTER TABLE payments
+  ADD CONSTRAINT chk_payment_amount CHECK (amount > 0);
+
+ALTER TABLE reviews
+  ADD CONSTRAINT chk_review_not_self CHECK (reviewer_id <> reviewee_id);
+
+ALTER TABLE complaints
+  ADD CONSTRAINT chk_complaint_not_self CHECK (reported_by <> reported_against);
+
 SET FOREIGN_KEY_CHECKS=1;
 COMMIT;
 
