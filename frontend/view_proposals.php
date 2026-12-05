@@ -28,7 +28,7 @@ if ($proposal_id > 0 && in_array($action, ['accepted', 'rejected'])) {
             $call->execute();
             $message = "Proposal accepted and project assigned!";
         } catch (mysqli_sql_exception $e) {
-            $message = "Database Error: " . $e->getMessage();
+            $message = "Unable to accept this proposal. Please try again.";
         }
 
         $call->close();
