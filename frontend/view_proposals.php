@@ -17,32 +17,48 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $proposal_id = isset($_POST['proposal_id']) ? (int) $_POST['proposal_id'] : 0;
     $action = $_POST['action'] ?? '';
 
-    if ($proposal_id > 0 && in_array($action, ['accepted', 'rejected'])) {
+    
+if ($proposal_id > 0 && in_array($action, ['accepted', 'rejected'])) {
 
+    if ($action === 'accepted') {
+        $call = $conn->prepare("CALL accept_proposal(?, ?)");
+        $call->bind_param("ii", $proposal_id, $client_id);
+
+        try {
+            $call->execute();
+            $message = "Proposal accepted and project assigned!";
+        } catch (mysqli_sql_exception $e) {
+            $message = "Database Error: " . $e->getMessage();
+        }
+
+        $call->close();
+
+    } else {
         $update = $conn->prepare(
             "UPDATE proposals p
              JOIN projects pr ON p.project_id = pr.project_id
-             SET p.status = ?
+             SET p.status = 'rejected'
              WHERE p.proposal_id = ?
              AND pr.client_id = ?
              AND p.status = 'pending'"
         );
 
-        $update->bind_param("sii", $action, $proposal_id, $client_id);
+        $update->bind_param("ii", $proposal_id, $client_id);
 
         if ($update->execute() && $update->affected_rows > 0) {
-            $message = "Proposal status updated successfully!";
+            $message = "Proposal rejected.";
         } else {
-            $message = "Unable to update proposal status!";
+            $message = "Unable to reject this proposal.";
         }
 
         $update->close();
-
-    } else {
-        $message = "Invalid proposal request!";
     }
+
+} else {
+    $message = "Invalid proposal request!";
 }
 
+}
 // Get Proposals
 $sql = "SELECT
             proposals.*,
